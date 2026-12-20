@@ -8,6 +8,8 @@
  * une case reste vide.
  */
 import type { DeviceMode, ParticipantRef } from './commands';
+import type { ServerKind } from './enrollment';
+import type { DeviceCapability, KioskUsage } from './pass';
 
 /** Écrans possibles d'une borne. */
 export type DeviceScreen = 'idle' | 'question' | 'recording' | 'thanks' | 'closed' | string;
@@ -47,6 +49,25 @@ export interface DeviceUploadsSnapshot {
   jobs: DeviceUploadJob[];
 }
 
+/**
+ * Un rattachement de la borne : un serveur `play` ou un `kiosk-hub`.
+ *
+ * Une borne en tient au plus un de chaque nature. Le jeton n'y figure pas :
+ * l'état remonte à la console, et le jeton d'un serveur n'est jamais montré à
+ * l'autre.
+ */
+export interface DeviceAttachment {
+  serverKind: ServerKind;
+  /** Identifiant court du serveur (`DeviceEnrollResponse.originId`). */
+  origin?: string | null;
+  /** Session ou campagne. */
+  target?: string | null;
+  /** Libellé affichable de la session ou de la campagne. */
+  label?: string | null;
+  /** Connexion de régie ouverte en ce moment avec ce serveur. */
+  online?: boolean;
+}
+
 export interface DeviceState {
   screen: DeviceScreen;
   mode: DeviceMode;
@@ -75,6 +96,17 @@ export interface DeviceState {
    * plus personne enregistrer, et il vaut mieux le savoir avant la coupure.
    */
   offlineBadgesReady?: boolean;
+  /** Usages que la borne accepte en ce moment. Absent : `questions` seul. */
+  usages?: KioskUsage[];
+  /** Usage du passage en cours, `null` au repos. */
+  currentUsage?: KioskUsage | null;
+  /** Rattachements de la borne. Absent : celui de la connexion, seul. */
+  attachments?: DeviceAttachment[];
+  /**
+   * Capacités de la version installée (`DEVICE_CAPABILITIES`). Une borne qui
+   * ne les annonce pas est trop ancienne pour les QR de passage.
+   */
+  capabilities?: (DeviceCapability | string)[];
   /** Horodatage de la borne. Sert à repérer une borne dont l'horloge dérive. */
   at?: number;
 }

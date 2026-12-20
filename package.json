@@ -1,6 +1,6 @@
 {
   "name": "@scripteurist/kiosk-protocol",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Contrat WebSocket de pilotage d'une borne ScriptEurist : événements, consignes, état, badges signés.",
   "type": "module",
   "sideEffects": false,

@@ -29,6 +29,8 @@
  * ```
  */
 
+import type { KioskUsage, ResolvedQuestion, ResolveRefusal } from './pass';
+
 /** Marqueur de type. Ce qui distingue ce QR d'un badge de participant. */
 export const DEVICE_CONFIG_QR_TYPE = 'kiosk-config';
 
@@ -273,11 +275,30 @@ export interface DeviceEnrollResponse {
    * propres réglages, ce qui est le comportement d'avant cette clé.
    */
   settings?: DeviceSettings;
+  /**
+   * Identifiant court de ce serveur, que portent ses QR de passage
+   * (`PassQr.origin`). La borne le retient avec le rattachement et s'en sert
+   * pour envoyer chaque scan au serveur qui a délivré le QR.
+   *
+   * Facultatif : un serveur qui ne délivre pas de QR de passage n'en envoie
+   * pas, et la borne garde le comportement d'avant ce champ.
+   */
+  originId?: string;
 }
 
-/** Corps de l'appel d'identification d'un badge — mode `resolve` uniquement. */
+/** Ce qui est présenté à la résolution : un badge, ou un QR de passage. */
+export type ResolveKind = 'badge' | 'pass';
+
+/**
+ * Corps de l'appel d'identification.
+ *
+ * Badge en mode `resolve`, ou code d'un QR de passage dans les deux régimes.
+ */
 export interface ResolveBadgeRequest {
+  /** Code du badge, ou code opaque du QR de passage. */
   code: string;
+  /** Absent : `badge`, comme avant ce champ. */
+  kind?: ResolveKind;
 }
 
 export interface ResolveBadgeResponse {
@@ -287,4 +308,19 @@ export interface ResolveBadgeResponse {
   allowed: boolean;
   /** Motif à afficher quand `allowed` est faux. */
   reason?: string;
+  /**
+   * Ce que la personne vient faire. Absent : `questions`, comme avant ce
+   * champ (voir `normalizeUsage`). Une convocation passe avant tout : le
+   * serveur rend `convocation` même devant un QR de petite annonce.
+   */
+  usage?: KioskUsage;
+  /** Question imposée — celle d'une convocation. */
+  question?: ResolvedQuestion | null;
+  /**
+   * Durée maximale annoncée par le serveur, en secondes. La borne l'applique
+   * par `recordingLimitSec`, qui borne toujours une annonce à 30 s.
+   */
+  maxDurationSec?: number | null;
+  /** Motif du refus en code stable, quand `allowed` est faux. */
+  refusal?: ResolveRefusal;
 }
