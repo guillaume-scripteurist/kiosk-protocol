@@ -17,6 +17,37 @@ Sortir ce contrat du serveur avait immédiatement révélé un écart que person
 ne pouvait voir : la borne savait appliquer une consigne `sequence` que le
 serveur n'avait aucun moyen de lui envoyer.
 
+## Version 1.3 — le QR présenté définit l'usage
+
+Une même borne sert une campagne `kiosk-hub` et une session `play`, à la suite
+et sans être reconfigurée. Un badge dit **qui** se présente ; il ne dit pas ce
+que la personne vient faire. La 1.3 ajoute de quoi le savoir. Tous les champs
+ajoutés sont facultatifs : un serveur ou une borne en 1.2 continue de
+fonctionner comme avant.
+
+| Ajout | Rôle |
+|---|---|
+| **QR de passage** (`encodePassQr`, `parsePassQr`) | `{"v":1,"t":"pass","o":"<origine>","c":"<code>"}`. Code opaque à usage unique, jamais le jeton d'un joueur. Distinct du badge et du QR de configuration. |
+| `DeviceEnrollResponse.originId` | Identifiant court du serveur, remis à l'enrôlement. La borne aiguille le scan d'un QR de passage d'après lui, sans adresse dans le QR. |
+| `ResolveBadgeRequest.kind` | `badge` (par défaut) ou `pass`. |
+| `ResolveBadgeResponse.usage`, `question`, `maxDurationSec`, `refusal` | Le serveur décide de l'usage au scan : `questions`, `convocation` ou `annonce`. Une convocation passe avant un QR d'annonce. Réponse sans `usage` : `questions`. |
+| `announcementDuration`, `recordingLimitSec` | Une petite annonce dure de 5 à 30 s. La borne applique elle-même le plafond de 30 s, même réglée sur 60 s. |
+| `DeviceState.usages`, `currentUsage`, `attachments`, `capabilities` | La console voit les usages acceptés, les rattachements `play` et `kiosk-hub`, et repère une borne trop ancienne (`DEVICE_CAPABILITIES`). |
+
+Codes de refus (`refusal`) : `limit_reached`, `pass_used`, `pass_expired`,
+`usage_closed`. Le texte affichable reste dans `reason`.
+
+```js
+import { parsePassQr, parseBadge, recordingLimitSec } from '@scripteurist/kiosk-protocol';
+
+const passage = parsePassQr(contenuDuQr);       // null si ce n'est pas un QR de passage
+if (passage) {
+  const serveur = rattachements.find(r => r.origin === passage.origin);
+  const r = await resoudre(serveur, { code: passage.code, kind: 'pass' });
+  const duree = recordingLimitSec(r, reglages.maxDuration); // 30 s au plus pour une annonce
+}
+```
+
 ## Version 1.1 — l'enrôlement configure vraiment la borne
 
 La v1.0 posait un contrat de messages commun aux deux serveurs, mais la borne
@@ -213,7 +244,7 @@ différentes.
 ```bash
 npm install
 npm run build
-npm test        # 40 tests
+npm test        # 63 tests
 ```
 
 ## Licence

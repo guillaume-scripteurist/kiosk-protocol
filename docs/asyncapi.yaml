@@ -2,7 +2,7 @@ asyncapi: 3.0.0
 
 info:
   title: Protocole de pilotage des bornes ScriptEurist
-  version: '1.1.0'
+  version: '1.3.0'
   description: |
     Contrat WebSocket entre une **borne** (kiosque Electron) et son **serveur**.
 
@@ -362,4 +362,83 @@ components:
         localAdminUrl:
           type: [string, 'null']
           description: 'Régie web locale, plan de repli quand le serveur est injoignable.'
+        usages:
+          type: array
+          items: { $ref: '#/components/schemas/KioskUsage' }
+          description: 'Usages acceptés en ce moment. Absent : `questions` seul. (1.3)'
+        currentUsage:
+          oneOf: [{ $ref: '#/components/schemas/KioskUsage' }, { type: 'null' }]
+          description: 'Usage du passage en cours, `null` au repos. (1.3)'
+        attachments:
+          type: array
+          maxItems: 2
+          items: { $ref: '#/components/schemas/DeviceAttachment' }
+          description: 'Rattachements de la borne, un par nature de serveur au plus. (1.3)'
+        capabilities:
+          type: array
+          items: { type: string, examples: [pass-qr, multi-attachment, announcement] }
+          description: |
+            Capacités de la version installée. Une borne qui ne les annonce pas
+            est trop ancienne pour les QR de passage : la console le signale.
+            (1.3)
         at: { type: integer, description: "Horloge de la borne, pour repérer une dérive." }
+
+    KioskUsage:
+      type: string
+      enum: [questions, convocation, annonce]
+      description: |
+        Ce que la personne vient faire à la borne : boîte à questions,
+        réponse à une convocation `play`, ou petite annonce (sans question,
+        30 s au plus). (1.3)
+
+    DeviceAttachment:
+      type: object
+      required: [serverKind]
+      description: 'Le jeton n''y figure jamais : il n''est pas montré à l''autre serveur.'
+      properties:
+        serverKind: { type: string, enum: [play, hub] }
+        origin: { type: [string, 'null'], description: 'Identifiant court remis à l''enrôlement.' }
+        target: { type: [string, 'null'], description: 'Session ou campagne.' }
+        label: { type: [string, 'null'] }
+        online: { type: boolean }
+
+    PassQr:
+      type: object
+      required: [v, t, o, c]
+      description: |
+        Contenu d'un QR de passage (1.3). Hors WebSocket : la borne le lit à
+        la caméra et le fait résoudre par le serveur désigné par `o`, via
+        `resolveBadge` avec `kind: pass`.
+      properties:
+        v: { const: 1 }
+        t: { const: pass }
+        o: { type: string, pattern: '^[a-z0-9][a-z0-9-]{0,15}$', description: 'Identifiant court du serveur d''origine.' }
+        c: { type: string, pattern: '^[A-Za-z0-9_-]{8,64}$', description: 'Code opaque à usage unique. Jamais le jeton d''un joueur.' }
+
+    ResolveBadgeResponse:
+      type: object
+      required: [participantId, displayName, allowed]
+      description: |
+        Réponse HTTP de `resolveBadge` (`deviceEndpoints()`). Les champs
+        marqués 1.3 sont facultatifs ; une réponse sans `usage` vaut
+        `questions`.
+      properties:
+        participantId: { type: string }
+        displayName: { type: string }
+        allowed: { type: boolean }
+        reason: { type: string, description: 'Motif affichable quand `allowed` est faux.' }
+        usage: { $ref: '#/components/schemas/KioskUsage' }
+        question:
+          type: [object, 'null']
+          description: 'Question imposée par une convocation. (1.3)'
+          properties:
+            id: { type: string }
+            text: { type: string }
+            durationSec: { type: [integer, 'null'] }
+        maxDurationSec:
+          type: [integer, 'null']
+          description: 'La borne borne toujours une annonce à 30 s (`recordingLimitSec`). (1.3)'
+        refusal:
+          type: string
+          enum: [limit_reached, pass_used, pass_expired, usage_closed]
+          description: 'Motif du refus en code stable. (1.3)'
