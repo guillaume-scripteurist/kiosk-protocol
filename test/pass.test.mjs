@@ -16,6 +16,7 @@ import {
   announcementDuration,
   recordingLimitSec,
   ANNOUNCEMENT_MAX_SEC,
+  DEVICE_CAPABILITIES,
   signBadge,
   parseBadge,
   encodeDeviceConfigQr,
@@ -116,4 +117,9 @@ test('la durée d\'une convocation suit sa question, sans dépasser la borne', (
 test('sans résolution, la borne garde sa propre durée', () => {
   assert.equal(recordingLimitSec(null, 60), 60);
   assert.equal(recordingLimitSec({}, 90), 90);
+});
+
+test('les défis et la dédicace ont chacun leur capacité', () => {
+  assert.equal(DEVICE_CAPABILITIES.CHALLENGES, 'challenges');
+  assert.equal(DEVICE_CAPABILITIES.DRAWING, 'drawing');
 });

@@ -14,9 +14,30 @@ import type { DeviceCapability, KioskUsage } from './pass';
 /** Écrans possibles d'une borne. */
 export type DeviceScreen = 'idle' | 'question' | 'recording' | 'thanks' | 'closed' | string;
 
+/** Nature d'une étape de la série. Absente : `question`. */
+export type QuestionKind = 'question' | 'challenge';
+
+/** Ce que l'étape enregistre. `drawing` = dédicace écrite. Absent : `video`. */
+export type QuestionCapture = 'video' | 'drawing';
+
+/**
+ * Comment une dédicace a été écrite : traits rejoués sur fond uni, personne
+ * filmée en train d'écrire à l'index, ou feuille montrée à la caméra. Dépend
+ * de l'appareil, pas du défi. Absent : `plain`.
+ */
+export type DrawingMode = 'plain' | 'camera' | 'paper';
+
 export interface DeviceQuestionRow {
   id: string;
   text: string;
+  /**
+   * Un défi n'est envoyé qu'à une borne annonçant `challenges`, et une dédicace
+   * qu'à une borne annonçant aussi `drawing` (`DEVICE_CAPABILITIES`).
+   */
+  kind?: QuestionKind;
+  capture?: QuestionCapture;
+  /** Identifiant du pictogramme montré en exemple. */
+  picto?: string | null;
   category?: string | null;
   enabled?: boolean;
   /**

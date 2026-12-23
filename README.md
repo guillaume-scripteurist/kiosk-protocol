@@ -17,6 +17,17 @@ Sortir ce contrat du serveur avait immédiatement révélé un écart que person
 ne pouvait voir : la borne savait appliquer une consigne `sequence` que le
 serveur n'avait aucun moyen de lui envoyer.
 
+## Version 1.4 — des défis dans la série enchaînée
+
+Une série peut contenir des **défis** : grimace, émotion, geste, dédicace
+écrite. Tout est facultatif : sans ces champs, une étape est une question.
+
+| Ajout | Rôle |
+|---|---|
+| `DeviceQuestionRow.kind`, `capture`, `picto` | `challenge` pour un défi, `drawing` pour une dédicace, pictogramme à montrer. |
+| `DEVICE_CAPABILITIES.CHALLENGES`, `DRAWING` | Le serveur n'envoie un défi qu'à une borne annonçant `challenges`, et une dédicace qu'à une borne annonçant aussi `drawing`. **Une borne n'annonce que ce qu'elle sait faire** : ne pas envoyer `Object.values(DEVICE_CAPABILITIES)`. |
+| Types `QuestionKind`, `QuestionCapture`, `DrawingMode` | Valeurs partagées par le serveur et la borne. |
+
 ## Version 1.3 — le QR présenté définit l'usage
 
 Une même borne sert une campagne `kiosk-hub` et une session `play`, à la suite
