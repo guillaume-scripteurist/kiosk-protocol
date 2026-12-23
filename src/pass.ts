@@ -222,6 +222,10 @@ export const DEVICE_CAPABILITIES = {
   MULTI_ATTACHMENT: 'multi-attachment',
   /** Filme une petite annonce : sans question, plafonnée à 30 s. */
   ANNOUNCEMENT: 'announcement',
+  /** Pose les défis d'une série enchaînée (`DeviceQuestionRow.kind`). */
+  CHALLENGES: 'challenges',
+  /** Pose aussi les dédicaces écrites (`capture: 'drawing'`). */
+  DRAWING: 'drawing',
 } as const;
 
 export type DeviceCapability = (typeof DEVICE_CAPABILITIES)[keyof typeof DEVICE_CAPABILITIES];
